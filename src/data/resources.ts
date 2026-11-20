@@ -1,4 +1,5 @@
 import { ResourceItem } from '../types';
+import { OXFORD_DISCOVER_RESOURCES } from './oxfordDiscoverResources';
 import { NETFLIX_SERIES_1899_RESOURCES } from './netflixSeries1899';
 import { TANGLANG_EVOLUTION_RESOURCES } from './tanglangEvolutionResources';
 import { WEEKLY_QUARK_610_RESOURCES } from './weeklyQuark610Resources';
@@ -25,6 +26,11 @@ import { BILIBILI_PAID_COURSES } from './bilibiliCourses';
  * 包含天涯神贴、中小学学习资料、影视动漫、高晓松专区、比特币文献、UC资源导航、移动云盘与经典电子书合集全套真实分享链接
  */
 export const INITIAL_RESOURCES: ResourceItem[] = [
+  // ==========================================
+  // 今日重磅新添：国际校热门英语教材《Oxford Discover 牛津探索》(1-6级全套+1级42集精讲课)
+  // ==========================================
+  ...OXFORD_DISCOVER_RESOURCES,
+
   // ==========================================
   // 今日重磅新添：Netflix年度烧脑科幻悬疑神剧《1899》（全8集完结·4K HDR·中英双字）
   // ==========================================
