@@ -21,12 +21,18 @@ import { INDIE_GAMES_MASTERPIECE } from './indieGamesMasterpiece';
 import { POPULAR_GAMES_RESOURCES } from './popularGamesResources';
 import { MUSIC_MASTERPIECE_RESOURCES } from './musicMasterpieceResources';
 import { BILIBILI_PAID_COURSES } from './bilibiliCourses';
+import { XIMALAYA_COURSES } from './ximalayaCourses';
 
 /**
  * ngy123网盘资源聚合 - 官方真实资源库
  * 包含天涯神贴、中小学学习资料、影视动漫、高晓松专区、比特币文献、UC资源导航、移动云盘与经典电子书合集全套真实分享链接
  */
 export const INITIAL_RESOURCES: ResourceItem[] = [
+  // ==========================================
+  // 2026-12-04 重磅更新：喜马拉雅精品课程 80 个独立永久分享链接（人文/历史/财经/大语文/有声剧）
+  // ==========================================
+  ...XIMALAYA_COURSES,
+
   // ==========================================
   // 今日重磅新添：爆款修仙穿越漫剧《此身问道》全集高清版
   // ==========================================
