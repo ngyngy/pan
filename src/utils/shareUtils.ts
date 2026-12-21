@@ -26,7 +26,7 @@ export function getAppOrigin(preferCanonical: boolean = false): string {
  */
 export function getResourceHtmlLandingUrl(resourceId: string, preferCanonical: boolean = false): string {
   const origin = getAppOrigin(preferCanonical);
-  return `${origin}/resource/${resourceId}.html`;
+  return `${origin}/resource/${resourceId}`;
 }
 
 /**

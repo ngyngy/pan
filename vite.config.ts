@@ -13,11 +13,44 @@ function seoCleanUrlPlugin(): Plugin {
         if (!req.url) return next();
         const urlPath = req.url.split('?')[0];
 
+        // 1. 裸域 301 跳转至 www 权威主域名
+        const host = req.headers.host || '';
+        if (host === 'wangpan8.com') {
+          res.statusCode = 301;
+          res.setHeader('Location', `https://www.wangpan8.com${req.url}`);
+          res.end();
+          return;
+        }
+
+        // 2. 避免 .html 与 Clean URL 并存，所有 .html 访问 301 重定向到无后缀规范地址
+        if (urlPath === '/index.html') {
+          const query = req.url.includes('?') ? '?' + req.url.split('?')[1] : '';
+          res.statusCode = 301;
+          res.setHeader('Location', `/${query}`);
+          res.end();
+          return;
+        }
+        if ((urlPath.startsWith('/resource/') || urlPath.startsWith('/category/')) && urlPath.endsWith('.html')) {
+          const cleanPath = urlPath.replace(/\.html$/, '');
+          const query = req.url.includes('?') ? '?' + req.url.split('?')[1] : '';
+          res.statusCode = 301;
+          res.setHeader('Location', `${cleanPath}${query}`);
+          res.end();
+          return;
+        }
+
         // 统一向所有请求注入权威主域名 Canonical 规范化响应头 (支持三域名绑定场景)
-        const primaryCanonical = `https://www.wangpan8.com${req.url.startsWith('/') ? req.url : '/' + req.url}`;
+        let canonicalPath = urlPath;
+        if (canonicalPath === '/index.html' || canonicalPath === '') {
+          canonicalPath = '/';
+        } else if (canonicalPath.startsWith('/resource/') || canonicalPath.startsWith('/category/')) {
+          canonicalPath = canonicalPath.replace(/\.html$/, '');
+        }
+        const query = req.url.includes('?') ? '?' + req.url.split('?')[1] : '';
+        const primaryCanonical = canonicalPath === '/' ? 'https://www.wangpan8.com/' : `https://www.wangpan8.com${canonicalPath}${query}`;
         res.setHeader('Link', `<${primaryCanonical}>; rel="canonical"`);
 
-        // 1. 响应 sitemap.xml
+        // 3. 响应 sitemap.xml
         if (urlPath === '/sitemap.xml') {
           const sitemapPath = path.resolve(__dirname, 'public', 'sitemap.xml');
           if (fs.existsSync(sitemapPath)) {
@@ -27,7 +60,7 @@ function seoCleanUrlPlugin(): Plugin {
           }
         }
 
-        // 2. 响应 robots.txt
+        // 4. 响应 robots.txt
         if (urlPath === '/robots.txt') {
           const robotsPath = path.resolve(__dirname, 'public', 'robots.txt');
           if (fs.existsSync(robotsPath)) {
@@ -37,7 +70,7 @@ function seoCleanUrlPlugin(): Plugin {
           }
         }
 
-        // 3. 响应 sitemap.html
+        // 5. 响应 sitemap.html
         if (urlPath === '/sitemap.html') {
           const sitemapHtmlPath = path.resolve(__dirname, 'public', 'sitemap.html');
           if (fs.existsSync(sitemapHtmlPath)) {
@@ -47,10 +80,10 @@ function seoCleanUrlPlugin(): Plugin {
           }
         }
         
-        // 4. 匹配 /resource/:id 或 /resource/:id.html
+        // 6. 匹配 /resource/:id (Clean URL 无后缀直出)
         if (urlPath.startsWith('/resource/')) {
-          const cleanPath = urlPath.endsWith('.html') ? urlPath : `${urlPath}.html`;
-          const targetHtml = path.resolve(__dirname, 'public', cleanPath.slice(1));
+          const id = urlPath.replace(/^\/resource\//, '').replace(/\.html$/, '');
+          const targetHtml = path.resolve(__dirname, 'public', 'resource', `${id}.html`);
           if (fs.existsSync(targetHtml)) {
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
             res.end(fs.readFileSync(targetHtml, 'utf8'));
@@ -58,10 +91,10 @@ function seoCleanUrlPlugin(): Plugin {
           }
         }
 
-        // 5. 匹配 /category/:id 或 /category/:id.html
+        // 7. 匹配 /category/:id (Clean URL 无后缀直出)
         if (urlPath.startsWith('/category/')) {
-          const cleanPath = urlPath.endsWith('.html') ? urlPath : `${urlPath}.html`;
-          const targetHtml = path.resolve(__dirname, 'public', cleanPath.slice(1));
+          const id = urlPath.replace(/^\/category\//, '').replace(/\.html$/, '');
+          const targetHtml = path.resolve(__dirname, 'public', 'category', `${id}.html`);
           if (fs.existsSync(targetHtml)) {
             res.setHeader('Content-Type', 'text/html; charset=utf-8');
             res.end(fs.readFileSync(targetHtml, 'utf8'));
@@ -73,9 +106,16 @@ function seoCleanUrlPlugin(): Plugin {
       });
     },
     transformIndexHtml(html, ctx) {
-      const reqUrl = ctx.originalUrl || ctx.path || '/';
-      const cleanPath = reqUrl.startsWith('/') ? reqUrl : `/${reqUrl}`;
-      const canonicalUrl = `https://www.wangpan8.com${cleanPath}`;
+      let reqUrl = ctx.originalUrl || ctx.path || '/';
+      const urlPath = reqUrl.split('?')[0];
+      const query = reqUrl.includes('?') ? '?' + reqUrl.split('?')[1] : '';
+      let cleanPath = urlPath;
+      if (cleanPath === '/index.html' || cleanPath === 'index.html' || cleanPath === '') {
+        cleanPath = '/';
+      } else if (cleanPath.startsWith('/resource/') || cleanPath.startsWith('/category/')) {
+        cleanPath = cleanPath.replace(/\.html$/, '');
+      }
+      const canonicalUrl = cleanPath === '/' ? 'https://www.wangpan8.com/' : `https://www.wangpan8.com${cleanPath}${query}`;
       return html.replace(
         /<link rel="canonical" href="[^"]*"/,
         `<link rel="canonical" href="${canonicalUrl}"`
@@ -93,6 +133,7 @@ export default defineConfig(() => {
       },
     },
     server: {
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

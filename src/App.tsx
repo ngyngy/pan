@@ -79,7 +79,7 @@ export default function App() {
   // 无论通过哪个绑定域名访问，均规范化指定 https://www.wangpan8.com/current page path
   useEffect(() => {
     if (selectedResource) {
-      syncCanonicalTag(`/resource/${selectedResource.id}.html`);
+      syncCanonicalTag(`/resource/${selectedResource.id}`);
       const currentUrl = new URL(window.location.href);
       if (currentUrl.searchParams.get('r') !== selectedResource.id && currentUrl.searchParams.get('id') !== selectedResource.id) {
         currentUrl.searchParams.set('r', selectedResource.id);

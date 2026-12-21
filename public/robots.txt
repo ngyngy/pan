@@ -1,5 +1,5 @@
 # Robots.txt for 网盘吧 (www.wangpan8.com)
-# 针对 Google, 百度, Bing, 360, 搜狗以及主流 AI 搜索引擎 (GPTBot, PerplexityBot, ClaudeBot, Bytespider) 完全开放
+# 针对 Google, 百度, Bing, 360, 搜狗以及主流 AI 搜索引擎 (OAI-SearchBot, PerplexityBot, Claude-SearchBot) 规范配置
 
 User-agent: *
 Allow: /
@@ -8,11 +8,18 @@ Allow: /category/
 Allow: /sitemap.xml
 Allow: /sitemap.html
 
-# 主流 AI 搜索爬虫 (GEO 优化)
-User-agent: GPTBot
+# 主流 AI 搜索引用爬虫 (GEO 优化 - ChatGPT Search, Perplexity, Claude Search)
+User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+# 主流 AI 训练与抓取爬虫 (统一规范配置，避免规则冲突)
+User-agent: GPTBot
 Allow: /
 
 User-agent: ClaudeBot

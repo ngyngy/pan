@@ -26,6 +26,16 @@ export function getCanonicalUrl(customPath?: string): string {
     path = '/' + path;
   }
 
+  // 清洗 /index.html 为 /
+  if (path === '/index.html' || path.startsWith('/index.html?')) {
+    path = path.replace('/index.html', '/') || '/';
+  }
+
+  // 清洗 .html 后缀 (针对 resource 和 category 落地页)
+  if (path.includes('/resource/') || path.includes('/category/')) {
+    path = path.replace(/\.html(\?|$)/, '$1');
+  }
+
   return `${PRIMARY_DOMAIN}${path}`;
 }
 

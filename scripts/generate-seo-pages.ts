@@ -139,8 +139,8 @@ function renderResourceHtml(res: ResourceItem, relatedResources: ResourceItem[],
   const pageTitle = generateSeoTitle(res);
   const metaDesc = generateSeoDescription(res);
   const keywords = generateSeoKeywords(res);
-  const canonicalUrl = `${DOMAIN}/resource/${res.id}.html`;
-  const homeUrl = DOMAIN;
+  const canonicalUrl = `${DOMAIN}/resource/${res.id}`;
+  const homeUrl = `${DOMAIN}/`;
   const spaDirectUrl = `${DOMAIN}/?id=${encodeURIComponent(res.id)}`;
   const schemaType = getSchemaType(res);
 
@@ -222,13 +222,13 @@ function renderResourceHtml(res: ResourceItem, relatedResources: ResourceItem[],
         '@type': 'ListItem',
         position: 1,
         name: '网盘吧首页',
-        item: DOMAIN
+        item: `${DOMAIN}/`
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: mainCategory?.name || '资源分类',
-        item: `${DOMAIN}/category/${res.mainCategoryId}.html`
+        item: `${DOMAIN}/category/${res.mainCategoryId}`
       },
       {
         '@type': 'ListItem',
@@ -712,7 +712,7 @@ ${JSON.stringify(jsonLdBreadcrumb, null, 2)}
     <!-- 面包屑导航 -->
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="${homeUrl}">网盘吧首页</a> &gt; 
-      <a href="${DOMAIN}/category/${res.mainCategoryId}.html">${escapeHtml(mainCategory?.name || '分类')}</a> &gt; 
+      <a href="${DOMAIN}/category/${res.mainCategoryId}">${escapeHtml(mainCategory?.name || '分类')}</a> &gt; 
       <span>${escapeHtml(res.subCategoryName || res.categoryName || '正文')}</span>
     </nav>
 
@@ -892,7 +892,7 @@ ${escapeHtml(res.recommendation)}
       <ul class="related-list">
         ${relatedResources.map(rel => `
         <li>
-          <a href="${DOMAIN}/resource/${rel.id}.html">
+          <a href="${DOMAIN}/resource/${rel.id}">
             <strong>${escapeHtml(rel.title)}</strong> 
             <span style="font-size:12px; color:var(--text-muted);">[${escapeHtml(rel.driveName)} · ${escapeHtml(rel.size || '')}]</span>
           </a>
@@ -992,11 +992,18 @@ ${escapeHtml(res.recommendation)}
 </html>`;
 }
 
+// 辅助函数：提取 YYYY-MM-DD 格式日期
+function extractIsoDate(dateStr?: string): string {
+  if (!dateStr) return DEFAULT_DATE;
+  const match = dateStr.match(/^\d{4}-\d{2}-\d{2}/);
+  return match ? match[0] : DEFAULT_DATE;
+}
+
 // 生成分类页面 HTML
 function renderCategoryHtml(category: MainFolderCategory, categoryResources: ResourceItem[]): string {
   const pageTitle = `${category.name}网盘资源汇总与合集下载｜网盘吧`;
   const metaDesc = `网盘吧${category.name}专区，收录${categoryResources.length}部精选${category.titleName}等优质网盘资源，涵盖夸克网盘、百度网盘、UC网盘等免密分享链接。`;
-  const canonicalUrl = `${DOMAIN}/category/${category.id}.html`;
+  const canonicalUrl = `${DOMAIN}/category/${category.id}`;
 
   return `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -1021,13 +1028,13 @@ function renderCategoryHtml(category: MainFolderCategory, categoryResources: Res
 </head>
 <body>
   <div class="container">
-    <a href="${DOMAIN}" class="back">&larr; 返回网盘吧首页</a>
+    <a href="${DOMAIN}/" class="back">&larr; 返回网盘吧首页</a>
     <h1>${escapeHtml(category.name)}</h1>
     <div class="meta">${escapeHtml(category.titleName)} &bull; 共收录 <strong>${categoryResources.length}</strong> 部优质资源</div>
     <ul class="res-list">
       ${categoryResources.map(res => `
       <li>
-        <a href="${DOMAIN}/resource/${res.id}.html">${escapeHtml(res.title)}</a>
+        <a href="${DOMAIN}/resource/${res.id}">${escapeHtml(res.title)}</a>
         <span class="badge">${escapeHtml(res.driveName)}</span>
         <span style="font-size:12px; color:#9ca3af; margin-left:8px;">${escapeHtml(res.size || '')}</span>
       </li>
@@ -1042,29 +1049,44 @@ function renderCategoryHtml(category: MainFolderCategory, categoryResources: Res
 function generateSitemapXml(resources: ResourceItem[], categories: MainFolderCategory[]): string {
   const urls: { loc: string; lastmod: string; changefreq: string; priority: string }[] = [];
 
-  // 1. 首页
+  // 计算全站最新发布日期与各分类下最新发布日期 (避免 lastmod 偏旧或硬编码)
+  let siteLatestDate = DEFAULT_DATE;
+  const categoryMaxDateMap = new Map<string, string>();
+
+  resources.forEach(res => {
+    const d = extractIsoDate(res.publishDate);
+    if (d > siteLatestDate) siteLatestDate = d;
+    const catId = res.mainCategoryId || 'other';
+    const currentCatMax = categoryMaxDateMap.get(catId) || DEFAULT_DATE;
+    if (d > currentCatMax) {
+      categoryMaxDateMap.set(catId, d);
+    }
+  });
+
+  // 1. 首页 (规范统一为根路径)
   urls.push({
-    loc: DOMAIN,
-    lastmod: DEFAULT_DATE,
+    loc: `${DOMAIN}/`,
+    lastmod: siteLatestDate,
     changefreq: 'daily',
     priority: '1.0'
   });
 
-  // 2. 分类页
+  // 2. 分类页 (无 .html 扩展名，lastmod 取该分类最新资源发布时间)
   categories.forEach(cat => {
+    const catDate = categoryMaxDateMap.get(cat.id) || siteLatestDate;
     urls.push({
-      loc: `${DOMAIN}/category/${cat.id}.html`,
-      lastmod: DEFAULT_DATE,
+      loc: `${DOMAIN}/category/${cat.id}`,
+      lastmod: catDate,
       changefreq: 'daily',
       priority: '0.8'
     });
   });
 
-  // 3. 所有独立资源页 (423+)
+  // 3. 所有独立资源页 (无 .html 扩展名，lastmod 取真实发布日期)
   resources.forEach(res => {
     urls.push({
-      loc: `${DOMAIN}/resource/${res.id}.html`,
-      lastmod: (res.publishDate && res.publishDate.slice(0, 10)) || DEFAULT_DATE,
+      loc: `${DOMAIN}/resource/${res.id}`,
+      lastmod: extractIsoDate(res.publishDate),
       changefreq: 'weekly',
       priority: res.isFeatured ? '0.9' : '0.7'
     });
@@ -1085,6 +1107,12 @@ ${urls.map(u => `  <url>
 
 // 生成 HTML 格式 Sitemap (便于蜘蛛爬取全网链接)
 function generateSitemapHtml(resources: ResourceItem[], categories: MainFolderCategory[]): string {
+  let siteLatestDate = DEFAULT_DATE;
+  resources.forEach(res => {
+    const d = extractIsoDate(res.publishDate);
+    if (d > siteLatestDate) siteLatestDate = d;
+  });
+
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1103,26 +1131,26 @@ function generateSitemapHtml(resources: ResourceItem[], categories: MainFolderCa
 </head>
 <body>
   <h1>网盘吧全站 HTML 站点地图 (Sitemap)</h1>
-  <p>更新时间：${DEFAULT_DATE} ｜ 共收录 <strong>${resources.length}</strong> 部精品资源</p>
-  <p><a href="${DOMAIN}">返回网盘吧首页 &rarr;</a></p>
+  <p>更新时间：${siteLatestDate} ｜ 共收录 <strong>${resources.length}</strong> 部精品资源</p>
+  <p><a href="${DOMAIN}/">返回网盘吧首页 &rarr;</a></p>
 
   <h2>📚 资源分类目录</h2>
   <ul>
-    ${categories.map(c => `<li><a href="${DOMAIN}/category/${c.id}.html">${escapeHtml(c.name)} (${escapeHtml(c.titleName)})</a></li>`).join('\n    ')}
+    ${categories.map(c => `<li><a href="${DOMAIN}/category/${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.titleName)})</a></li>`).join('\n    ')}
   </ul>
 
   <h2>💎 全站所有收录资源直接索引</h2>
   <ul>
-    ${resources.map(r => `<li><a href="${DOMAIN}/resource/${r.id}.html">${escapeHtml(r.title)}</a> [${escapeHtml(r.driveName)}]</li>`).join('\n    ')}
+    ${resources.map(r => `<li><a href="${DOMAIN}/resource/${r.id}">${escapeHtml(r.title)}</a> [${escapeHtml(r.driveName)}]</li>`).join('\n    ')}
   </ul>
 </body>
 </html>`;
 }
 
-// 生成 robots.txt (对所有搜索引擎和 AI 爬虫完全开放)
+// 生成 robots.txt (对搜索引擎与主流 AI 搜索完全开放，无自相矛盾规则)
 function generateRobotsTxt(): string {
   return `# Robots.txt for 网盘吧 (www.wangpan8.com)
-# 针对 Google, 百度, Bing, 360, 搜狗以及主流 AI 搜索引擎 (GPTBot, PerplexityBot, ClaudeBot, Bytespider) 完全开放
+# 针对 Google, 百度, Bing, 360, 搜狗以及主流 AI 搜索引擎 (OAI-SearchBot, PerplexityBot, Claude-SearchBot) 规范配置
 
 User-agent: *
 Allow: /
@@ -1131,11 +1159,18 @@ Allow: /category/
 Allow: /sitemap.xml
 Allow: /sitemap.html
 
-# 主流 AI 搜索爬虫 (GEO 优化)
-User-agent: GPTBot
+# 主流 AI 搜索引用爬虫 (GEO 优化 - ChatGPT Search, Perplexity, Claude Search)
+User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+# 主流 AI 训练与抓取爬虫 (统一规范配置，避免规则冲突)
+User-agent: GPTBot
 Allow: /
 
 User-agent: ClaudeBot
@@ -1251,13 +1286,11 @@ async function main() {
   fs.writeFileSync(path.resolve(PUBLIC_DIR, 'sitemap.html'), sitemapHtml, 'utf8');
   console.log(`[SEO-Engine] 已生成 sitemap.html (HTML 版蜘蛛索引地图)`);
 
-  // 5. 生成 robots.txt (仅在缺失时写入)
+  // 5. 生成 robots.txt (持续同步最新 GEO 与搜索引擎规则)
   const robotsPath = path.resolve(PUBLIC_DIR, 'robots.txt');
-  if (!fs.existsSync(robotsPath) || isForce) {
-    const robotsTxt = generateRobotsTxt();
-    fs.writeFileSync(robotsPath, robotsTxt, 'utf8');
-    console.log(`[SEO-Engine] 已生成 robots.txt`);
-  }
+  const robotsTxt = generateRobotsTxt();
+  fs.writeFileSync(robotsPath, robotsTxt, 'utf8');
+  console.log(`[SEO-Engine] 已同步生成最新 robots.txt`);
 
   const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
   console.log(`[SEO-Engine] SEO & GEO 全套系统极速完成，耗时仅 ${elapsed} 秒！`);
