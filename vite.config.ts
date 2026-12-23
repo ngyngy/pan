@@ -30,7 +30,7 @@ function seoCleanUrlPlugin(): Plugin {
           res.end();
           return;
         }
-        if ((urlPath.startsWith('/resource/') || urlPath.startsWith('/category/')) && urlPath.endsWith('.html')) {
+        if ((urlPath.startsWith('/resource/') || urlPath.startsWith('/category/') || urlPath === '/english.html') && urlPath.endsWith('.html')) {
           const cleanPath = urlPath.replace(/\.html$/, '');
           const query = req.url.includes('?') ? '?' + req.url.split('?')[1] : '';
           res.statusCode = 301;
@@ -43,7 +43,7 @@ function seoCleanUrlPlugin(): Plugin {
         let canonicalPath = urlPath;
         if (canonicalPath === '/index.html' || canonicalPath === '') {
           canonicalPath = '/';
-        } else if (canonicalPath.startsWith('/resource/') || canonicalPath.startsWith('/category/')) {
+        } else if (canonicalPath.startsWith('/resource/') || canonicalPath.startsWith('/category/') || canonicalPath === '/english.html') {
           canonicalPath = canonicalPath.replace(/\.html$/, '');
         }
         const query = req.url.includes('?') ? '?' + req.url.split('?')[1] : '';
@@ -102,6 +102,21 @@ function seoCleanUrlPlugin(): Plugin {
           }
         }
 
+        // 8. 匹配 /english (若检测为搜索引擎爬虫或 static=1，直出纯静态 SEO 落地页；普通用户则放行给 SPA 前端路由)
+        if (urlPath === '/english') {
+          const ua = (req.headers['user-agent'] || '').toLowerCase();
+          const isCrawler = /bot|spider|crawl|slurp|curl|wget|mediapartners|python|facebookexternalhit|twitterbot/i.test(ua);
+          const hasStaticQuery = req.url.includes('static=1');
+          if (isCrawler || hasStaticQuery) {
+            const targetHtml = path.resolve(__dirname, 'public', 'english.html');
+            if (fs.existsSync(targetHtml)) {
+              res.setHeader('Content-Type', 'text/html; charset=utf-8');
+              res.end(fs.readFileSync(targetHtml, 'utf8'));
+              return;
+            }
+          }
+        }
+
         next();
       });
     },
@@ -112,7 +127,7 @@ function seoCleanUrlPlugin(): Plugin {
       let cleanPath = urlPath;
       if (cleanPath === '/index.html' || cleanPath === 'index.html' || cleanPath === '') {
         cleanPath = '/';
-      } else if (cleanPath.startsWith('/resource/') || cleanPath.startsWith('/category/')) {
+      } else if (cleanPath.startsWith('/resource/') || cleanPath.startsWith('/category/') || cleanPath === '/english.html') {
         cleanPath = cleanPath.replace(/\.html$/, '');
       }
       const canonicalUrl = cleanPath === '/' ? 'https://www.wangpan8.com/' : `https://www.wangpan8.com${cleanPath}${query}`;

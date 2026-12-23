@@ -11,7 +11,8 @@ import {
   HardDrive,
   CheckCircle2,
   ChevronDown,
-  Twitter
+  Twitter,
+  GraduationCap
 } from 'lucide-react';
 import { Logo } from './Logo';
 import { DriveType } from '../types';
@@ -23,6 +24,8 @@ interface HeaderProps {
   onOpenSubsitesPortal: () => void;
   onOpenQQGroup: () => void;
   onResetToHome: () => void;
+  isEnglishHubActive?: boolean;
+  onOpenEnglishHub?: () => void;
   // Search props
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -49,6 +52,8 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSubsitesPortal,
   onOpenQQGroup,
   onResetToHome,
+  isEnglishHubActive = false,
+  onOpenEnglishHub,
   searchQuery,
   onSearchChange,
   selectedDrive,
@@ -309,6 +314,23 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right: Quick actions (Desktop) */}
         <nav className="hidden md:flex items-center gap-1 lg:gap-1.5 shrink-0">
+          {/* 英语专区 */}
+          {onOpenEnglishHub && (
+            <button
+              id="nav-english-hub-btn"
+              onClick={onOpenEnglishHub}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs lg:text-sm font-bold rounded-xl transition-all cursor-pointer ${
+                isEnglishHubActive
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-blue-700 dark:text-blue-300 hover:text-blue-600 dark:hover:text-blue-400 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/50 border border-blue-200/60 dark:border-blue-800/60'
+              }`}
+              title="进入英语学习专门页面（14大门类精编汇总）"
+            >
+              <GraduationCap className={`w-4 h-4 shrink-0 ${isEnglishHubActive ? 'text-white' : 'text-blue-600 dark:text-blue-400'}`} />
+              <span>英语专区</span>
+            </button>
+          )}
+
           {/* 热门榜 */}
           <button
             id="nav-hot-rank-btn"

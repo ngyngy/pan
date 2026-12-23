@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { INITIAL_RESOURCES } from '../src/data/resources';
 import { MAIN_FOLDERS } from '../src/data/categories';
 import { ResourceItem, MainFolderCategory } from '../src/types';
+import { getEnglishCategories, EnglishCategoryWithResources } from '../src/data/englishCategories';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1045,6 +1046,633 @@ function renderCategoryHtml(category: MainFolderCategory, categoryResources: Res
 </html>`;
 }
 
+// 生成英语学习全体系专区静态 SEO 页面 HTML
+function renderEnglishHtml(englishCategories: EnglishCategoryWithResources[]): string {
+  const pageTitle = '英语学习全体系资源精选（14大门类汇总） - 网盘吧 (www.wangpan8.com)';
+  const metaDesc = '网盘吧英语学习全体系专区，精选收录72+部国内外顶级英语学习网盘资源，涵盖自然拼读、牛津Unlock、新概念、口语、听力、语法、词汇、雅思托福、四六级考研及名著原声等14大分类，支持夸克百度双盘转存。';
+  const canonicalUrl = `${DOMAIN}/english`;
+  const totalResources = englishCategories.reduce((acc, cat) => acc + (cat.items ? cat.items.length : 0), 0);
+
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>${escapeHtml(pageTitle)}</title>
+  <meta name="description" content="${escapeHtml(metaDesc)}">
+  <meta name="keywords" content="英语学习,英语网盘资源,新概念英语全套,自然拼读,牛津英语教材,剑桥Unlock,雅思真题,考研英语,夸克网盘,百度网盘,网盘吧">
+  <link rel="canonical" href="${canonicalUrl}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="${escapeHtml(pageTitle)}">
+  <meta property="og:description" content="${escapeHtml(metaDesc)}">
+  <meta property="og:url" content="${canonicalUrl}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(pageTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(metaDesc)}">
+  
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "${canonicalUrl}#collection",
+        "url": "${canonicalUrl}",
+        "name": "${escapeHtml(pageTitle)}",
+        "description": "${escapeHtml(metaDesc)}",
+        "isPartOf": {
+          "@type": "WebSite",
+          "@id": "${DOMAIN}/#website",
+          "name": "网盘吧",
+          "url": "${DOMAIN}/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "${canonicalUrl}#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "网盘吧首页",
+            "item": "${DOMAIN}/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "英语学习全体系精选",
+            "item": "${canonicalUrl}"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "为什么网盘链接在微信直接点击无法打开？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "微信等应用屏蔽了第三方网盘外链和App唤起协议。请点击右上角「···」选择“在默认浏览器中打开”，或直接点击页面中的一键复制按钮，将网盘链接和口令复制后在夸克或百度网盘App中直接提取。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "本专区涵盖哪些英语学习阶段与教材？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "本专区涵盖零基础启蒙自然拼读、牛津Discover与剑桥Unlock等原版国际教材、新概念英语1-4册全套、口语纠音、听力进阶、语法词汇速记、雅思托福名师精讲、四六级与考研真题、以及老友记等影视原声浸泡等14大门类，共计72部体系化资源。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --border: #e2e8f0;
+      --badge-bg: #eef2ff;
+      --badge-text: #4f46e5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #090d16;
+        --card-bg: #111827;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --primary: #6366f1;
+        --primary-hover: #818cf8;
+        --border: #1f2937;
+        --badge-bg: #1e1b4b;
+        --badge-text: #a5b4fc;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+    }
+    .header-banner {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+      color: #fff;
+      padding: 40px 20px;
+      text-align: center;
+      position: relative;
+    }
+    .header-content {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .nav-breadcrumb {
+      font-size: 13px;
+      margin-bottom: 16px;
+      opacity: 0.85;
+    }
+    .nav-breadcrumb a { color: #c7d2fe; text-decoration: none; }
+    .nav-breadcrumb a:hover { text-decoration: underline; }
+    .header-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 12px 0;
+      letter-spacing: -0.5px;
+    }
+    @media (min-width: 640px) {
+      .header-title { font-size: 34px; }
+    }
+    .header-subtitle {
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 720px;
+      margin: 0 auto 20px auto;
+      color: #e0e7ff;
+    }
+    .stats-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .stats-pill {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #10b981;
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+      transition: all 0.2s;
+    }
+    .cta-button:hover {
+      background: #059669;
+      transform: translateY(-1px);
+    }
+    .main-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 48px 16px;
+    }
+    .category-nav-bar {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 12px 4px 16px 4px;
+      margin-bottom: 24px;
+      scrollbar-width: thin;
+    }
+    .cat-nav-item {
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .cat-nav-item:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .search-filter-box {
+      margin-bottom: 30px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .search-filter-box {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .search-input {
+      flex: 1;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+    .category-section {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      scroll-margin-top: 20px;
+    }
+    .category-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .category-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .category-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--badge-text);
+      background: var(--badge-bg);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .category-count {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .category-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 6px 0;
+    }
+    .category-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 0 0 12px 0;
+    }
+    .category-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .category-tag {
+      font-size: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+    .resource-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .resource-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .resource-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .resource-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+    .resource-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    }
+    .res-top {
+      margin-bottom: 12px;
+    }
+    .res-badge-drive {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      background: #eff6ff;
+      color: #2563eb;
+      border: 1px solid #bfdbfe;
+    }
+    .res-badge-drive.baidu {
+      background: #ecfdf5;
+      color: #059669;
+      border-color: #a7f3d0;
+    }
+    .res-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .res-title:hover {
+      color: var(--primary);
+    }
+    .res-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .res-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .res-btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .res-btn-copy {
+      flex: 1;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .res-btn-copy:hover {
+      background: var(--primary-hover);
+    }
+    .res-btn-detail {
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-decoration: none;
+      text-align: center;
+    }
+    .res-btn-detail:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .faq-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 40px;
+    }
+    .faq-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 16px 0;
+    }
+    .faq-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .faq-q {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+    .faq-a {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .footer-bar {
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 24, 39, 0.95);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 99999;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="header-banner">
+    <div class="header-content">
+      <div class="nav-breadcrumb">
+        <a href="${DOMAIN}/">网盘吧首页</a> &gt; <span>英语学习全体系精选</span>
+      </div>
+      <h1 class="header-title">英语学习全体系精选 · 14大分类网盘资源库</h1>
+      <p class="header-subtitle">
+        从幼儿自然拼读启蒙、牛津剑桥原版教材，到四六级考研真题、雅思托福名师课及影视原著，汇聚共 <strong>${totalResources}</strong> 套官方完整网盘资源。
+      </p>
+      <div class="stats-pills">
+        <span class="stats-pill">📚 14 大核心知识分类</span>
+        <span class="stats-pill">🔥 72+ 套正版精选资源</span>
+        <span class="stats-pill">⚡ 夸克/百度官方网盘转存</span>
+        <span class="stats-pill">🛡️ 微信/推特防封复制支持</span>
+      </div>
+      <a href="/?page=english" class="cta-button">
+        ⚡ 进入全功能交互检索与微信导出系统
+      </a>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    <!-- 分类快速锚点条 -->
+    <div class="category-nav-bar">
+      ${englishCategories.map(cat => `
+        <a href="#${cat.id}" class="cat-nav-item">${escapeHtml(cat.name)} (${cat.items.length})</a>
+      `).join('')}
+    </div>
+
+    <!-- 实时检索框 -->
+    <div class="search-filter-box">
+      <input type="text" id="liveSearchInput" class="search-input" placeholder="在 72+ 英语资源中秒搜（如：新概念、自然拼读、Unlock、雅思、老友记、考研）..." oninput="handleSearch(this.value)">
+      <span style="font-size:13px; color:var(--text-muted);">
+        当前展示 <strong>${englishCategories.length}</strong> 个门类 · <strong>${totalResources}</strong> 部资料
+      </span>
+    </div>
+
+    <!-- 14 大分类资源板块 -->
+    ${englishCategories.map((cat, idx) => `
+      <section id="${cat.id}" class="category-section" data-cat-id="${cat.id}">
+        <div class="category-header">
+          <div class="category-badge-row">
+            <span class="category-badge">第 ${idx + 1} 阶段 · ${escapeHtml(cat.name)}</span>
+            <span class="category-count">${cat.items.length} 部精品资料</span>
+          </div>
+          <h2 class="category-title">${escapeHtml(cat.name)} · ${escapeHtml(cat.englishName)}</h2>
+          <p class="category-desc">${escapeHtml(cat.description)}</p>
+        </div>
+
+        <div class="resource-grid">
+          ${cat.items.map(res => `
+            <div class="resource-card" data-title="${escapeHtml(res.title.toLowerCase())}" data-desc="${escapeHtml((res.description || '').toLowerCase())}">
+              <div class="res-top">
+                <span class="res-badge-drive ${res.driveType === 'baidu' ? 'baidu' : ''}">${escapeHtml(res.driveName)}</span>
+                <a href="${DOMAIN}/resource/${res.id}" class="res-title" target="_blank">${escapeHtml(res.title)}</a>
+                <div class="res-meta">
+                  <span>${escapeHtml(res.quality || '官方高清')}</span>
+                  ${res.size ? ` &bull; <span>${escapeHtml(res.size)}</span>` : ''}
+                  ${res.extractCode ? ` &bull; <span>口令: <code>${escapeHtml(res.extractCode)}</code></span>` : ''}
+                </div>
+                <div class="res-desc">${escapeHtml(res.description || res.title)}</div>
+              </div>
+              <div class="res-btn-row">
+                <button type="button" class="res-btn-copy" onclick="copyDriveLink('${escapeHtml(res.driveUrl)}', '${escapeHtml(res.title)}', '${escapeHtml(res.extractCode || '')}')">
+                  一键复制网盘链接
+                </button>
+                <a href="${DOMAIN}/resource/${res.id}" class="res-btn-detail" target="_blank">
+                  防封页
+                </a>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `).join('')}
+
+    <!-- 常见问题 FAQ -->
+    <div class="faq-box">
+      <h3 class="faq-title">❓ 英语学习专区使用常见问题</h3>
+      <div class="faq-item">
+        <div class="faq-q">Q: 为什么这些链接直接在微信内点击打不开？要怎么才能变成可以直接点击？</div>
+        <p class="faq-a">
+          A: 微信等应用对第三方网盘外链和唤起协议进行了安全拦截。点击页面上的“一键复制网盘链接”按钮，直接复制网盘分享地址和提取口令，然后在夸克或百度网盘手机客户端中打开即可极速转存。若想直接在微信中浏览，建议发送防封独立页链接，并在微信内点击右上角「···」选择“在默认浏览器中打开”。
+        </p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Q: 英语学习应该按照什么顺序来使用这些资源？</div>
+        <p class="faq-a">
+          A: 建议按照专区规划的14个阶段循序渐进：少儿或零基础优先攻克【自然拼读】与【原版国际体系】；基础夯实期重点学习【经典权威教程(新概念/赖世雄)】并配合【口语发音】与【听力突破】；进阶期巩固【高频核心词汇】与【系统语法框架】；应试阶段根据目标直接选择【雅思托福】、【四六级考研】或【小初高课后辅导】；高级阶段通过【原版经典文学】与【影视原声浸泡】建立持久语感。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer-bar">
+    <p>网盘吧 (<a href="${DOMAIN}/" style="color:var(--primary); text-decoration:none;">www.wangpan8.com</a>) · 极简高效的夸克·百度·UC·迅雷网盘资源搜索与聚合平台</p>
+    <p style="margin-top:6px;">本站资源收集整理自公开互联网，所有网盘外链均归原作者所有。若有版权问题请联系处理。</p>
+  </footer>
+
+  <div id="toast"></div>
+
+  <script>
+    function copyDriveLink(url, title, code) {
+      var text = '【' + title + '】\\n网盘链接：' + url;
+      if (code) {
+        text += '\\n提取码：' + code;
+      }
+      copyText(text, '已复制《' + title.slice(0, 16) + '...》网盘链接与提取码！');
+    }
+
+    function copyText(text, msg) {
+      if (!text) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function() { showToast(msg); }).catch(function() { fallback(text, msg); });
+      } else {
+        fallback(text, msg);
+      }
+    }
+
+    function fallback(val, msg) {
+      var ta = document.createElement('textarea');
+      ta.value = val;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch(e) {}
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      if (t) {
+        t.textContent = msg || '已复制到剪贴板！';
+        t.style.display = 'block';
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(function() { t.style.display = 'none'; }, 2500);
+      }
+    }
+
+    function handleSearch(val) {
+      var q = (val || '').toLowerCase().trim();
+      var sections = document.querySelectorAll('.category-section');
+      sections.forEach(function(sec) {
+        var cards = sec.querySelectorAll('.resource-card');
+        var anyVisible = false;
+        cards.forEach(function(card) {
+          var title = card.getAttribute('data-title') || '';
+          var desc = card.getAttribute('data-desc') || '';
+          if (!q || title.indexOf(q) !== -1 || desc.indexOf(q) !== -1) {
+            card.style.display = 'flex';
+            anyVisible = true;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+        sec.style.display = anyVisible ? 'block' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>`;
+}
+
 // 生成 XML 格式 Sitemap
 function generateSitemapXml(resources: ResourceItem[], categories: MainFolderCategory[]): string {
   const urls: { loc: string; lastmod: string; changefreq: string; priority: string }[] = [];
@@ -1069,6 +1697,14 @@ function generateSitemapXml(resources: ResourceItem[], categories: MainFolderCat
     lastmod: siteLatestDate,
     changefreq: 'daily',
     priority: '1.0'
+  });
+
+  // 1.1 英语专区
+  urls.push({
+    loc: `${DOMAIN}/english`,
+    lastmod: siteLatestDate,
+    changefreq: 'daily',
+    priority: '0.9'
   });
 
   // 2. 分类页 (无 .html 扩展名，lastmod 取该分类最新资源发布时间)
@@ -1134,6 +1770,11 @@ function generateSitemapHtml(resources: ResourceItem[], categories: MainFolderCa
   <p>更新时间：${siteLatestDate} ｜ 共收录 <strong>${resources.length}</strong> 部精品资源</p>
   <p><a href="${DOMAIN}/">返回网盘吧首页 &rarr;</a></p>
 
+  <h2>🎓 特色专区</h2>
+  <ul>
+    <li><a href="${DOMAIN}/english">英语学习全体系精选 · 14大分类网盘资源库 (72+部正版精选)</a></li>
+  </ul>
+
   <h2>📚 资源分类目录</h2>
   <ul>
     ${categories.map(c => `<li><a href="${DOMAIN}/category/${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.titleName)})</a></li>`).join('\n    ')}
@@ -1154,6 +1795,7 @@ function generateRobotsTxt(): string {
 
 User-agent: *
 Allow: /
+Allow: /english
 Allow: /resource/
 Allow: /category/
 Allow: /sitemap.xml
@@ -1276,10 +1918,16 @@ async function main() {
   }
   console.log(`[SEO-Engine] 分类索引页处理完成: 更新 ${categoryUpdated} 篇`);
 
+  // 2.5 为英语学习专区生成专属静态独立 SEO 落地页
+  const englishCategories = getEnglishCategories(INITIAL_RESOURCES);
+  const englishHtml = renderEnglishHtml(englishCategories);
+  fs.writeFileSync(path.resolve(PUBLIC_DIR, 'english.html'), englishHtml, 'utf8');
+  console.log(`[SEO-Engine] 英语学习专区独立落地页处理完成 -> public/english.html`);
+
   // 3. 生成 sitemap.xml
   const sitemapXml = generateSitemapXml(INITIAL_RESOURCES, MAIN_FOLDERS);
   fs.writeFileSync(path.resolve(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
-  console.log(`[SEO-Engine] 已生成 sitemap.xml (包含 ${INITIAL_RESOURCES.length + MAIN_FOLDERS.length + 1} 个权威 URL)`);
+  console.log(`[SEO-Engine] 已生成 sitemap.xml (包含 ${INITIAL_RESOURCES.length + MAIN_FOLDERS.length + 2} 个权威 URL)`);
 
   // 4. 生成 sitemap.html
   const sitemapHtml = generateSitemapHtml(INITIAL_RESOURCES, MAIN_FOLDERS);

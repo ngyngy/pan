@@ -6,6 +6,7 @@ interface FooterProps {
   onOpenSubsitesPortal: () => void;
   onOpenFeedback: () => void;
   onSearchKeyword?: (kw: string) => void;
+  onOpenEnglishHub?: () => void;
 }
 
 interface FriendlyLink {
@@ -102,6 +103,11 @@ const SEO_HOT_KEYWORDS = [
   '比特币白皮书下载',
   '雅思新东方名师课',
   'B站付费专栏课',
+  '英语学习专区',
+  '零基础自然拼读',
+  '牛津Unlock教材',
+  '新概念英语全集',
+  '雅思托福网盘资源',
   '正版电子书免费入库',
   '高考名校模拟卷',
   '无损FLAC音乐合集',
@@ -115,7 +121,8 @@ const SEO_HOT_KEYWORDS = [
 export const Footer: React.FC<FooterProps> = ({
   onOpenSubsitesPortal,
   onOpenFeedback,
-  onSearchKeyword
+  onSearchKeyword,
+  onOpenEnglishHub
 }) => {
   const handleKeywordClick = (kw: string) => {
     if (onSearchKeyword) {
@@ -265,6 +272,20 @@ export const Footer: React.FC<FooterProps> = ({
               title="网盘吧永久发布页与防迷路地址指南"
             >
               <span>🌐 永久发布页(防迷路)</span>
+            </a>
+            <span>•</span>
+            <a 
+              href="/english" 
+              onClick={(e) => {
+                if (onOpenEnglishHub) {
+                  e.preventDefault();
+                  onOpenEnglishHub();
+                }
+              }}
+              className="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 font-semibold"
+              title="英语学习全体系14大门类精选专区"
+            >
+              <span>🎓 英语学习专区</span>
             </a>
             <span>•</span>
             <a 

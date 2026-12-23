@@ -11,6 +11,7 @@ import { FeedbackModal } from './components/FeedbackModal';
 import { HotRankModal } from './components/HotRankModal';
 import { Footer } from './components/Footer';
 import { ToastContainer, ToastMessage } from './components/Toast';
+import { EnglishLearningHub } from './components/EnglishLearningHub';
 import { INITIAL_RESOURCES } from './data/resources';
 import { ResourceItem, FilterState, SubSiteCategory, DriveType, MainFolderCategoryKey } from './types';
 import { getResourceHtmlLandingUrl, generateTwitterPostText } from './utils/shareUtils';
@@ -38,6 +39,38 @@ export default function App() {
 
   // Main data list
   const [resources, setResources] = useState<ResourceItem[]>(INITIAL_RESOURCES);
+
+  // View mode: 'home' | 'english'
+  const [currentView, setCurrentView] = useState<'home' | 'english'>(() => {
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname;
+      const search = window.location.search;
+      if (path === '/english' || path.startsWith('/english/') || search.includes('page=english') || search.includes('tab=english')) {
+        return 'english';
+      }
+    }
+    return 'home';
+  });
+
+  const handleOpenEnglishHub = () => {
+    setCurrentView('english');
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/english');
+      syncCanonicalTag('/english');
+      document.title = '英语学习全体系资源精选（14大门类汇总） - 网盘吧 (www.wangpan8.com)';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleBackToHome = () => {
+    setCurrentView('home');
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/');
+      syncCanonicalTag('/');
+      document.title = '网盘吧 - www.wangpan8.com | 极简高效的夸克·百度·UC·迅雷网盘资源搜索与聚合平台';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   // Filter state with Folder Directory Navigation
   const [filters, setFilters] = useState<FilterState>({
@@ -99,7 +132,18 @@ export default function App() {
   // 监听浏览器路由与状态变化，实时校准 canonical 链接指向主域名
   useEffect(() => {
     syncCanonicalTag();
-    const handlePopState = () => syncCanonicalTag();
+    const handlePopState = () => {
+      syncCanonicalTag();
+      const path = window.location.pathname;
+      const search = window.location.search;
+      if (path === '/english' || path.startsWith('/english/') || search.includes('page=english') || search.includes('tab=english')) {
+        setCurrentView('english');
+        document.title = '英语学习全体系资源精选（14大门类汇总） - 网盘吧 (www.wangpan8.com)';
+      } else {
+        setCurrentView('home');
+        document.title = '网盘吧 - www.wangpan8.com | 极简高效的夸克·百度·UC·迅雷网盘资源搜索与聚合平台';
+      }
+    };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
@@ -153,6 +197,9 @@ export default function App() {
   };
 
   const handleResetFilters = () => {
+    if (currentView === 'english') {
+      handleBackToHome();
+    }
     setFilters({
       searchQuery: '',
       selectedDrive: 'all',
@@ -259,60 +306,72 @@ export default function App() {
         onOpenHotRank={() => setShowHotRankModal(true)}
         onOpenSubsitesPortal={() => setShowSubsitesModal(true)}
         onOpenQQGroup={() => setShowQQGroupModal(true)}
-        onResetToHome={handleResetFilters}
+        onResetToHome={handleBackToHome}
         searchQuery={filters.searchQuery}
         onSearchChange={(q) => handleFilterChange({ searchQuery: q })}
         selectedDrive={filters.selectedDrive}
         onSelectDrive={(d) => handleFilterChange({ selectedDrive: d })}
         totalCount={resources.length}
         filteredCount={filteredCount}
+        isEnglishHubActive={currentView === 'english'}
+        onOpenEnglishHub={handleOpenEnglishHub}
       />
 
-      {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-4 sm:pb-6 space-y-4 sm:space-y-5">
-        {/* 1. Top Sub-Sites Fast Portal Bar (点击整个卡片直达对应分站) */}
-        <SubsitesBar
-          resourceCounts={resourceCounts}
+      {/* Main View: English Learning Hub or Home Directory */}
+      {currentView === 'english' ? (
+        <EnglishLearningHub
+          resources={resources}
+          onSelectResource={setSelectedResource}
+          onBackToHome={handleBackToHome}
+          onCopySuccess={(msg) => addToast('success', msg)}
         />
-
-        {/* 3. Core Main Feature: 6 Big Directory Tree with In-Page Expansion (用户指定六大类单列树形展示，直接本页展开) */}
-        <div id="main-folder-directory" className="scroll-mt-4">
-          <FolderDirectoryView
-            resources={resources}
-            onSelectResource={setSelectedResource}
-            onCopyLink={handleCopyLink}
-            onCopyTwitterPost={handleCopyTwitterPost}
-            copiedId={copiedId}
-            activeMainFolder={filters.activeMainFolder || null}
-            activeSubFolder={filters.activeSubFolder || null}
-            onNavigateFolder={handleNavigateFolder}
-            selectedDrive={filters.selectedDrive}
-            onSelectDrive={(d) => handleFilterChange({ selectedDrive: d })}
-            searchQuery={filters.searchQuery}
-            onSearchChange={(q) => handleFilterChange({ searchQuery: q })}
+      ) : (
+        /* Main Container */
+        <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-3 sm:pt-4 pb-4 sm:pb-6 space-y-4 sm:space-y-5">
+          {/* 1. Top Sub-Sites Fast Portal Bar (点击整个卡片直达对应分站) */}
+          <SubsitesBar
+            resourceCounts={resourceCounts}
           />
-        </div>
 
-        {/* 4. Bottom Showcase Section: 精选优质网盘资源 / 最新收录上线 / 经典大合集精选 */}
-        <div className="pt-5 border-t border-neutral-200/80 dark:border-neutral-800 space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-                <span>🔥 精选合集与最新收录推荐</span>
-              </h2>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                实时聚合全网热门高分资源、4K原盘与名家大师课
-              </p>
-            </div>
+          {/* 3. Core Main Feature: 6 Big Directory Tree with In-Page Expansion (用户指定六大类单列树形展示，直接本页展开) */}
+          <div id="main-folder-directory" className="scroll-mt-4">
+            <FolderDirectoryView
+              resources={resources}
+              onSelectResource={setSelectedResource}
+              onCopyLink={handleCopyLink}
+              onCopyTwitterPost={handleCopyTwitterPost}
+              copiedId={copiedId}
+              activeMainFolder={filters.activeMainFolder || null}
+              activeSubFolder={filters.activeSubFolder || null}
+              onNavigateFolder={handleNavigateFolder}
+              selectedDrive={filters.selectedDrive}
+              onSelectDrive={(d) => handleFilterChange({ selectedDrive: d })}
+              searchQuery={filters.searchQuery}
+              onSearchChange={(q) => handleFilterChange({ searchQuery: q })}
+            />
           </div>
 
-          <TopShowcase
-            resources={resources}
-            onSelectResource={setSelectedResource}
-            onViewMore={handleTopShowcaseViewMore}
-          />
-        </div>
-      </main>
+          {/* 4. Bottom Showcase Section: 精选优质网盘资源 / 最新收录上线 / 经典大合集精选 */}
+          <div className="pt-5 border-t border-neutral-200/80 dark:border-neutral-800 space-y-3">
+            <div className="flex items-center justify-between px-1">
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+                  <span>🔥 精选合集与最新收录推荐</span>
+                </h2>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
+                  实时聚合全网热门高分资源、4K原盘与名家大师课
+                </p>
+              </div>
+            </div>
+
+            <TopShowcase
+              resources={resources}
+              onSelectResource={setSelectedResource}
+              onViewMore={handleTopShowcaseViewMore}
+            />
+          </div>
+        </main>
+      )}
 
       {/* Footer */}
       <Footer
@@ -322,8 +381,12 @@ export default function App() {
           setShowFeedbackModal(true);
         }}
         onSearchKeyword={(kw) => {
+          if (currentView === 'english') {
+            handleBackToHome();
+          }
           handleFilterChange({ searchQuery: kw, activeMainFolder: null, activeSubFolder: null });
         }}
+        onOpenEnglishHub={handleOpenEnglishHub}
       />
 
       {/* Modals */}
