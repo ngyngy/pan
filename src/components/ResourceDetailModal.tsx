@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AdSenseAd, ADS_CONFIG } from './AdSenseAd';
 import { 
   X, 
   Copy, 
@@ -689,6 +690,9 @@ export const ResourceDetailModal: React.FC<ResourceDetailModalProps> = ({
             )}
           </div>
         </div>
+
+        {/* 资源详情弹窗底部广告 */}
+        <AdSenseAd slot={ADS_CONFIG.slots.resourceDetail} label="广告 · 资源详情" />
       </div>
     </div>
   );

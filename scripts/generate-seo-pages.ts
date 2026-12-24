@@ -5,6 +5,8 @@ import { INITIAL_RESOURCES } from '../src/data/resources';
 import { MAIN_FOLDERS } from '../src/data/categories';
 import { ResourceItem, MainFolderCategory } from '../src/types';
 import { getEnglishCategories, EnglishCategoryWithResources } from '../src/data/englishCategories';
+import adsConfig from '../adsense.config.json';
+import { injectIntoHtml, injectExistingStaticPages } from './adsense-inject';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1718,6 +1720,16 @@ function generateSitemapXml(resources: ResourceItem[], categories: MainFolderCat
     });
   });
 
+  // 2.5 合规与政策页（AdSense 审核要求可抓取）
+  ['privacy.html', 'cookie.html', 'about.html', 'terms.html'].forEach(pg => {
+    urls.push({
+      loc: `${DOMAIN}/${pg}`,
+      lastmod: '2026-12-24',
+      changefreq: 'monthly',
+      priority: '0.5'
+    });
+  });
+
   // 3. 所有独立资源页 (无 .html 扩展名，lastmod 取真实发布日期)
   resources.forEach(res => {
     urls.push({
@@ -1888,7 +1900,12 @@ async function main() {
     const catGroup = categoryResourceMap.get(res.mainCategoryId || 'other') || [];
     const related = catGroup.filter(r => r.id !== res.id).slice(0, 6);
     const mainCategory = categoryMap.get(res.mainCategoryId || '');
-    const html = renderResourceHtml(res, related, mainCategory);
+    const html = injectIntoHtml(renderResourceHtml(res, related, mainCategory), {
+      contentSlot: adsConfig.slots.resourceDetail,
+      contentLabel: '广告 · 资源详情',
+      footerSlot: adsConfig.slots.footerBanner,
+      footerLabel: '广告',
+    });
 
     if (!isForce && fileExists) {
       const existing = fs.readFileSync(filePath, 'utf8');
@@ -1907,7 +1924,12 @@ async function main() {
   let categoryUpdated = 0;
   for (const cat of MAIN_FOLDERS) {
     const catResources = categoryResourceMap.get(cat.id) || [];
-    const html = renderCategoryHtml(cat, catResources);
+    const html = injectIntoHtml(renderCategoryHtml(cat, catResources), {
+      contentSlot: adsConfig.slots.category,
+      contentLabel: '广告 · 分类专题',
+      footerSlot: adsConfig.slots.footerBanner,
+      footerLabel: '广告',
+    });
     const filePath = path.resolve(CATEGORY_DIR, `${cat.id}.html`);
     if (!isForce && fs.existsSync(filePath)) {
       const existing = fs.readFileSync(filePath, 'utf8');
@@ -1920,7 +1942,12 @@ async function main() {
 
   // 2.5 为英语学习专区生成专属静态独立 SEO 落地页
   const englishCategories = getEnglishCategories(INITIAL_RESOURCES);
-  const englishHtml = renderEnglishHtml(englishCategories);
+  const englishHtml = injectIntoHtml(renderEnglishHtml(englishCategories), {
+    contentSlot: adsConfig.slots.category,
+    contentLabel: '广告 · 分类专题',
+    footerSlot: adsConfig.slots.footerBanner,
+    footerLabel: '广告',
+  });
   fs.writeFileSync(path.resolve(PUBLIC_DIR, 'english.html'), englishHtml, 'utf8');
   console.log(`[SEO-Engine] 英语学习专区独立落地页处理完成 -> public/english.html`);
 
@@ -1930,7 +1957,10 @@ async function main() {
   console.log(`[SEO-Engine] 已生成 sitemap.xml (包含 ${INITIAL_RESOURCES.length + MAIN_FOLDERS.length + 2} 个权威 URL)`);
 
   // 4. 生成 sitemap.html
-  const sitemapHtml = generateSitemapHtml(INITIAL_RESOURCES, MAIN_FOLDERS);
+  const sitemapHtml = injectIntoHtml(generateSitemapHtml(INITIAL_RESOURCES, MAIN_FOLDERS), {
+    footerSlot: adsConfig.slots.footerBanner,
+    footerLabel: '广告',
+  });
   fs.writeFileSync(path.resolve(PUBLIC_DIR, 'sitemap.html'), sitemapHtml, 'utf8');
   console.log(`[SEO-Engine] 已生成 sitemap.html (HTML 版蜘蛛索引地图)`);
 
@@ -1939,6 +1969,9 @@ async function main() {
   const robotsTxt = generateRobotsTxt();
   fs.writeFileSync(robotsPath, robotsTxt, 'utf8');
   console.log(`[SEO-Engine] 已同步生成最新 robots.txt`);
+
+  // 6. 为 public 下手工静态页（fabu.html 等）注入合规导航与底部横幅广告位
+  injectExistingStaticPages();
 
   const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
   console.log(`[SEO-Engine] SEO & GEO 全套系统极速完成，耗时仅 ${elapsed} 秒！`);

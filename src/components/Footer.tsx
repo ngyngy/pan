@@ -1,4 +1,5 @@
 import React from 'react';
+import { AdSenseAd, ADS_CONFIG } from './AdSenseAd';
 import { SUB_SITES } from '../data/subsites';
 import { ExternalLink, Link as LinkIcon, Search, ShieldCheck, Tag, Sparkles } from 'lucide-react';
 
@@ -137,7 +138,9 @@ export const Footer: React.FC<FooterProps> = ({
   return (
     <footer className="w-full mt-8 sm:mt-10 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md py-6 sm:py-8 transition-colors">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6">
-        
+        {/* 全站底部横幅广告（未配置发布商 ID 时不渲染） */}
+        <AdSenseAd slot={ADS_CONFIG.slots.footerBanner} label="广告" />
+
         {/* 1. SEO 热门搜索词与资源标签云 */}
         <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/90 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800/90 space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -257,6 +260,17 @@ export const Footer: React.FC<FooterProps> = ({
             <strong>网盘吧</strong>（<a href="https://www.wangpan8.com" className="text-blue-600 dark:text-blue-400 hover:underline">www.wangpan8.com</a>）致力于为广大网友打造一个极简、纯净、高效的<strong>网盘资源搜索</strong>与导航平台。聚合涵盖<strong>夸克网盘资源</strong>、<strong>百度网盘资源</strong>、<strong>UC网盘</strong>、<strong>迅雷云盘</strong>等优质网盘链接。全站涵盖名师网课、天涯神贴合集、4K高清院线影视短剧、比特币加密金融文献、高晓松作品集、正版图书及实用软件工具，支持免登录秒速检索、一键复制提取码与极速转存。
           </p>
         </section>
+
+        {/* 合规页面导航：AdSense 审核要求可访问的隐私政策、Cookie、联系方式与条款 */}
+        <nav aria-label="网站合规与政策" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+          <a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">隐私政策</a>
+          <span>•</span>
+          <a href="/cookie.html" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">Cookie 政策</a>
+          <span>•</span>
+          <a href="/about.html" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">关于我们 / 联系方式</a>
+          <span>•</span>
+          <a href="/terms.html" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">使用条款与侵权申诉</a>
+        </nav>
 
         {/* 5. Disclaimer & Copyright */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400 dark:text-slate-500 pt-3 border-t border-slate-100 dark:border-slate-800/80">

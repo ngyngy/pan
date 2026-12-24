@@ -10,6 +10,8 @@ import { QQGroupModal } from './components/QQGroupModal';
 import { FeedbackModal } from './components/FeedbackModal';
 import { HotRankModal } from './components/HotRankModal';
 import { Footer } from './components/Footer';
+import { AdSenseAd, ADS_CONFIG, HAS_ADSENSE, ensureAdsenseLoader } from './components/AdSenseAd';
+import { CookieConsent } from './components/CookieConsent';
 import { ToastContainer, ToastMessage } from './components/Toast';
 import { EnglishLearningHub } from './components/EnglishLearningHub';
 import { INITIAL_RESOURCES } from './data/resources';
@@ -36,6 +38,11 @@ export default function App() {
     }
     localStorage.setItem('ngy_dark_mode', String(darkMode));
   }, [darkMode]);
+
+  // 仅在配置了 AdSense 发布商 ID 时加载主脚本
+  useEffect(() => {
+    if (HAS_ADSENSE) ensureAdsenseLoader();
+  }, []);
 
   // Main data list
   const [resources, setResources] = useState<ResourceItem[]>(INITIAL_RESOURCES);
@@ -370,6 +377,9 @@ export default function App() {
               onViewMore={handleTopShowcaseViewMore}
             />
           </div>
+
+          {/* 分类 / 专题视图广告（未配置发布商 ID 时不渲染） */}
+          <AdSenseAd slot={ADS_CONFIG.slots.category} label="广告 · 分类专题" />
         </main>
       )}
 
@@ -425,6 +435,9 @@ export default function App() {
 
       {/* Toast Notifications */}
       <ToastContainer toasts={toasts} onDismiss={removeToast} />
+
+      {/* Cookie 与广告偏好提示 */}
+      <CookieConsent />
     </div>
   );
 }

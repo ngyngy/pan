@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { AdSenseAd, ADS_CONFIG } from './AdSenseAd';
 import { 
   ChevronRight, 
   ChevronDown, 
@@ -1039,6 +1040,9 @@ export const FolderDirectoryView: React.FC<FolderDirectoryViewProps> = ({
           })}
         </div>
       )}
+
+      {/* 首页资源列表信息流广告（未配置发布商 ID 时不渲染） */}
+      <AdSenseAd slot={ADS_CONFIG.slots.homeFeed} label="广告 · 资源列表" />
     </div>
   );
 };

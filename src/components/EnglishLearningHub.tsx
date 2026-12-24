@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { AdSenseAd, ADS_CONFIG } from './AdSenseAd';
 import { 
   ArrowLeft, 
   Search, 
@@ -775,6 +776,9 @@ export const EnglishLearningHub: React.FC<EnglishLearningHubProps> = ({
           </div>
         </div>
       )}
+
+      {/* 英语专题页广告（未配置发布商 ID 时不渲染） */}
+      <AdSenseAd slot={ADS_CONFIG.slots.category} label="广告 · 英语专题" />
     </div>
   );
 };
