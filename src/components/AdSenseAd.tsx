@@ -14,11 +14,17 @@ declare global {
 export function ensureAdsenseLoader(): boolean {
   if (!PUBLISHER_ID || typeof document === 'undefined') return false;
   if (window.__wangpan8AdsenseLoaded) return true;
+  const src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-${PUBLISHER_ID}`;
+  // 首页与 SEO 静态页已在 <head> 静态直出主脚本，避免重复插入
+  if (document.querySelector(`script[src*="adsbygoogle.js"][src*="ca-pub-${PUBLISHER_ID}"]`)) {
+    window.__wangpan8AdsenseLoaded = true;
+    return true;
+  }
   window.__wangpan8AdsenseLoaded = true;
   const script = document.createElement('script');
   script.async = true;
   script.crossOrigin = 'anonymous';
-  script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-${PUBLISHER_ID}`;
+  script.src = src;
   document.head.appendChild(script);
   return true;
 }
