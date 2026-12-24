@@ -35,11 +35,11 @@ export const CookieConsent: React.FC = () => {
       <p className="leading-relaxed">
         本站使用 Cookie 以改善浏览体验，并通过 Google AdSense 展示广告（可能使用第三方 Cookie 提供个性化广告）。
         继续浏览即表示您已知悉，详情请阅读
-        <a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline mx-1 font-medium">
+        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline mx-1 font-medium">
           隐私政策
         </a>
         与
-        <a href="/cookie.html" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline mx-1 font-medium">
+        <a href="/cookie" target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline mx-1 font-medium">
           Cookie 政策
         </a>
         。您可随时在

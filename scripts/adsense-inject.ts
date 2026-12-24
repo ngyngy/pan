@@ -15,10 +15,10 @@ export function getPublisherId(): string {
 
 export function complianceNavHtml(): string {
   const links = [
-    ['隐私政策', '/privacy.html'],
-    ['Cookie 政策', '/cookie.html'],
-    ['关于我们 / 联系方式', '/about.html'],
-    ['使用条款与侵权申诉', '/terms.html'],
+    ['隐私政策', '/privacy'],
+    ['Cookie 政策', '/cookie'],
+    ['关于我们 / 联系方式', '/about'],
+    ['使用条款与侵权申诉', '/terms'],
   ];
   return `${COMP_START}
 <nav aria-label="网站合规与政策" style="margin:10px 0;font-size:12px;text-align:center;line-height:1.8;">

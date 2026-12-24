@@ -109,7 +109,7 @@ const PAGES: Array<{ file: string; title: string; body: string }> = [
 <p>为便于核实处理，请在反馈中注明：资源名称、对应页面地址、问题类型及必要的权属证明材料。我们会在收到后尽快核查并回复。</p>
 
 <h2>4. 相关页面</h2>
-<p><a href="/privacy.html">隐私政策</a> · <a href="/cookie.html">Cookie 政策</a> · <a href="/terms.html">使用条款与侵权申诉</a></p>
+<p><a href="/privacy">隐私政策</a> · <a href="/cookie">Cookie 政策</a> · <a href="/terms">使用条款与侵权申诉</a></p>
 `,
   },
   {
@@ -142,7 +142,7 @@ const PAGES: Array<{ file: string; title: string; body: string }> = [
 <p>本站可根据运营与法规需要调整本条款，更新后以页面标注的最新日期为准。继续使用本站即视为接受更新后的条款。</p>
 
 <h2>5. 相关页面</h2>
-<p><a href="/privacy.html">隐私政策</a> · <a href="/cookie.html">Cookie 政策</a> · <a href="/about.html">关于我们与联系方式</a></p>
+<p><a href="/privacy">隐私政策</a> · <a href="/cookie">Cookie 政策</a> · <a href="/about">关于我们与联系方式</a></p>
 `,
   },
 ];

@@ -263,13 +263,13 @@ export const Footer: React.FC<FooterProps> = ({
 
         {/* 合规页面导航：AdSense 审核要求可访问的隐私政策、Cookie、联系方式与条款 */}
         <nav aria-label="网站合规与政策" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-          <a href="/privacy.html" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">隐私政策</a>
+          <a href="/privacy" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">隐私政策</a>
           <span>•</span>
-          <a href="/cookie.html" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">Cookie 政策</a>
+          <a href="/cookie" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">Cookie 政策</a>
           <span>•</span>
-          <a href="/about.html" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">关于我们 / 联系方式</a>
+          <a href="/about" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">关于我们 / 联系方式</a>
           <span>•</span>
-          <a href="/terms.html" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">使用条款与侵权申诉</a>
+          <a href="/terms" target="_blank" rel="noopener noreferrer" className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline">使用条款与侵权申诉</a>
         </nav>
 
         {/* 5. Disclaimer & Copyright */}
