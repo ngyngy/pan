@@ -1843,6 +1843,10 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 
+# Google AdSense 抓取工具
+User-agent: Mediapartners-Google
+Allow: /
+
 User-agent: Baiduspider
 Allow: /
 

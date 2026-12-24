@@ -46,7 +46,8 @@ ${END}`;
 
 function loaderHtml(): string {
   if (!PUBLISHER_ID) return '';
-  return `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-${PUBLISHER_ID}" crossorigin="anonymous"></script>`;
+  return `<meta name="google-adsense-account" content="ca-pub-${PUBLISHER_ID}" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-${PUBLISHER_ID}" crossorigin="anonymous"></script>`;
 }
 
 function stripBlock(html: string, start: string, end: string): string {
@@ -63,6 +64,7 @@ export function injectIntoHtml(html: string, opts: {
 } = {}): string {
   let out = stripBlock(html, START, END);
   out = stripBlock(out, COMP_START, COMP_END);
+  out = out.replace(/<meta name="google-adsense-account" content="[^"]*"\s*\/>\s*/g, '');
   out = out.replace(/<script async src="https:\/\/pagead2\.googlesyndication\.com[^\"]*" crossorigin="anonymous"><\/script>\s*/g, '');
 
   // 合规导航：放在 footer 闭合前，或 body 闭合前
