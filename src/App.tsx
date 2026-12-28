@@ -14,6 +14,7 @@ import { AdSenseAd, ADS_CONFIG, HAS_ADSENSE, ensureAdsenseLoader } from './compo
 import { CookieConsent } from './components/CookieConsent';
 import { ToastContainer, ToastMessage } from './components/Toast';
 import { EnglishLearningHub } from './components/EnglishLearningHub';
+import { K12LearningHub } from './components/K12LearningHub';
 import { INITIAL_RESOURCES } from './data/resources';
 import { ResourceItem, FilterState, SubSiteCategory, DriveType, MainFolderCategoryKey } from './types';
 import { getResourceHtmlLandingUrl, generateTwitterPostText } from './utils/shareUtils';
@@ -47,13 +48,16 @@ export default function App() {
   // Main data list
   const [resources, setResources] = useState<ResourceItem[]>(INITIAL_RESOURCES);
 
-  // View mode: 'home' | 'english'
-  const [currentView, setCurrentView] = useState<'home' | 'english'>(() => {
+  // View mode: 'home' | 'english' | 'k12'
+  const [currentView, setCurrentView] = useState<'home' | 'english' | 'k12'>(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname;
       const search = window.location.search;
       if (path === '/english' || path.startsWith('/english/') || search.includes('page=english') || search.includes('tab=english')) {
         return 'english';
+      }
+      if (path === '/k12' || path.startsWith('/k12/') || search.includes('page=k12') || search.includes('tab=k12')) {
+        return 'k12';
       }
     }
     return 'home';
@@ -65,6 +69,16 @@ export default function App() {
       window.history.pushState({}, '', '/english');
       syncCanonicalTag('/english');
       document.title = '英语学习全体系资源精选（14大门类汇总） - 网盘吧 (www.wangpan8.com)';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleOpenK12Hub = () => {
+    setCurrentView('k12');
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/k12');
+      syncCanonicalTag('/k12');
+      document.title = '中小学学习资源30大类精选（小学·初中·高中） - 网盘吧 (www.wangpan8.com)';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -146,6 +160,9 @@ export default function App() {
       if (path === '/english' || path.startsWith('/english/') || search.includes('page=english') || search.includes('tab=english')) {
         setCurrentView('english');
         document.title = '英语学习全体系资源精选（14大门类汇总） - 网盘吧 (www.wangpan8.com)';
+      } else if (path === '/k12' || path.startsWith('/k12/') || search.includes('page=k12') || search.includes('tab=k12')) {
+        setCurrentView('k12');
+        document.title = '中小学学习资源30大类精选（小学·初中·高中） - 网盘吧 (www.wangpan8.com)';
       } else {
         setCurrentView('home');
         document.title = '网盘吧 - www.wangpan8.com | 极简高效的夸克·百度·UC·迅雷网盘资源搜索与聚合平台';
@@ -204,7 +221,7 @@ export default function App() {
   };
 
   const handleResetFilters = () => {
-    if (currentView === 'english') {
+    if (currentView === 'english' || currentView === 'k12') {
       handleBackToHome();
     }
     setFilters({
@@ -322,10 +339,19 @@ export default function App() {
         filteredCount={filteredCount}
         isEnglishHubActive={currentView === 'english'}
         onOpenEnglishHub={handleOpenEnglishHub}
+        isK12HubActive={currentView === 'k12'}
+        onOpenK12Hub={handleOpenK12Hub}
       />
 
-      {/* Main View: English Learning Hub or Home Directory */}
-      {currentView === 'english' ? (
+      {/* Main View: English/K12 Learning Hub or Home Directory */}
+      {currentView === 'k12' ? (
+        <K12LearningHub
+          resources={resources}
+          onSelectResource={setSelectedResource}
+          onBackToHome={handleBackToHome}
+          onCopySuccess={(msg) => addToast('success', msg)}
+        />
+      ) : currentView === 'english' ? (
         <EnglishLearningHub
           resources={resources}
           onSelectResource={setSelectedResource}
@@ -391,12 +417,13 @@ export default function App() {
           setShowFeedbackModal(true);
         }}
         onSearchKeyword={(kw) => {
-          if (currentView === 'english') {
+          if (currentView === 'english' || currentView === 'k12') {
             handleBackToHome();
           }
           handleFilterChange({ searchQuery: kw, activeMainFolder: null, activeSubFolder: null });
         }}
         onOpenEnglishHub={handleOpenEnglishHub}
+        onOpenK12Hub={handleOpenK12Hub}
       />
 
       {/* Modals */}

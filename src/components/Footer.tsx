@@ -8,6 +8,7 @@ interface FooterProps {
   onOpenFeedback: () => void;
   onSearchKeyword?: (kw: string) => void;
   onOpenEnglishHub?: () => void;
+  onOpenK12Hub?: () => void;
 }
 
 interface FriendlyLink {
@@ -123,7 +124,8 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenSubsitesPortal,
   onOpenFeedback,
   onSearchKeyword,
-  onOpenEnglishHub
+  onOpenEnglishHub,
+  onOpenK12Hub
 }) => {
   const handleKeywordClick = (kw: string) => {
     if (onSearchKeyword) {
@@ -300,6 +302,20 @@ export const Footer: React.FC<FooterProps> = ({
               title="英语学习全体系14大门类精选专区"
             >
               <span>🎓 英语学习专区</span>
+            </a>
+            <span>•</span>
+            <a
+              href="/k12"
+              onClick={(e) => {
+                if (onOpenK12Hub) {
+                  e.preventDefault();
+                  onOpenK12Hub();
+                }
+              }}
+              className="text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1 font-semibold"
+              title="中小学学习资源30大类精选（小学·初中·高中）"
+            >
+              <span>📚 K12 中小学专区</span>
             </a>
             <span>•</span>
             <a 

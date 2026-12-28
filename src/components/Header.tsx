@@ -12,7 +12,8 @@ import {
   CheckCircle2,
   ChevronDown,
   Twitter,
-  GraduationCap
+  GraduationCap,
+  BookOpenCheck
 } from 'lucide-react';
 import { Logo } from './Logo';
 import { DriveType } from '../types';
@@ -26,6 +27,8 @@ interface HeaderProps {
   onResetToHome: () => void;
   isEnglishHubActive?: boolean;
   onOpenEnglishHub?: () => void;
+  isK12HubActive?: boolean;
+  onOpenK12Hub?: () => void;
   // Search props
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -54,6 +57,8 @@ export const Header: React.FC<HeaderProps> = ({
   onResetToHome,
   isEnglishHubActive = false,
   onOpenEnglishHub,
+  isK12HubActive = false,
+  onOpenK12Hub,
   searchQuery,
   onSearchChange,
   selectedDrive,
@@ -328,6 +333,23 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <GraduationCap className={`w-4 h-4 shrink-0 ${isEnglishHubActive ? 'text-white' : 'text-blue-600 dark:text-blue-400'}`} />
               <span>英语专区</span>
+            </button>
+          )}
+
+          {/* 中小学 K12 专区 */}
+          {onOpenK12Hub && (
+            <button
+              id="nav-k12-hub-btn"
+              onClick={onOpenK12Hub}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs lg:text-sm font-bold rounded-xl transition-all cursor-pointer ${
+                isK12HubActive
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-emerald-700 dark:text-emerald-300 hover:text-emerald-600 dark:hover:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200/60 dark:border-emerald-800/60'
+              }`}
+              title="中小学学习资源30大类精选（小学·初中·高中）"
+            >
+              <BookOpenCheck className={`w-4 h-4 shrink-0 ${isK12HubActive ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
+              <span>K12 专区</span>
             </button>
           )}
 

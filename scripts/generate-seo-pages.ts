@@ -5,6 +5,7 @@ import { INITIAL_RESOURCES } from '../src/data/resources';
 import { MAIN_FOLDERS } from '../src/data/categories';
 import { ResourceItem, MainFolderCategory } from '../src/types';
 import { getEnglishCategories, EnglishCategoryWithResources } from '../src/data/englishCategories';
+import { getK12Categories, K12CategoryWithResources } from '../src/data/k12Categories';
 import adsConfig from '../adsense.config.json';
 import { injectIntoHtml, injectExistingStaticPages } from './adsense-inject';
 
@@ -1675,6 +1676,132 @@ function renderEnglishHtml(englishCategories: EnglishCategoryWithResources[]): s
 </html>`;
 }
 
+// 生成 K12 中小学学习资源 30 大类独立静态 SEO 落地页
+function renderK12Html(k12Categories: K12CategoryWithResources[]): string {
+  const pageTitle = '中小学学习资源30大类精选（小学·初中·高中） - 网盘吧 (www.wangpan8.com)';
+  const metaDesc = '网盘吧中小学 K12 学习资源专区，按小学、初中、高中整理为30大类，涵盖同步教辅、电子课本、名师网课、中考高考真题、奥数竞赛、原版教材与名著精读，每类附简短推荐语与站内资源直链。';
+  const canonicalUrl = `${DOMAIN}/k12`;
+  const uniqueIds = new Set<string>();
+  k12Categories.forEach(c => c.items.forEach(i => uniqueIds.add(i.id)));
+  const totalResources = k12Categories.reduce((acc, cat) => acc + cat.items.length, 0);
+
+  const stageName = (stage: string) => ({
+    primary: '小学阶段', junior: '初中阶段', senior: '高中阶段', all: '跨学科 / 拓展'
+  }[stage] || '综合');
+
+  const cardsHtml = k12Categories.map(cat => `
+    <section class="category-section" id="${escapeHtml(cat.id)}">
+      <div class="category-head">
+        <span class="cat-num">${String(cat.num).padStart(2, '0')}</span>
+        <div>
+          <h2>${escapeHtml(cat.name)}</h2>
+          <p class="cat-intro">${escapeHtml(cat.description)}</p>
+          <p class="cat-meta">${stageName(cat.stage)} · 收录 ${cat.items.length} 条资源</p>
+        </div>
+      </div>
+      <ol class="resource-list">
+        ${cat.items.map((item, idx) => `
+        <li>
+          <span class="res-idx">${idx + 1}.</span>
+          <span class="res-title">${escapeHtml(item.title)}</span>
+          <a href="${DOMAIN}/resource/${encodeURIComponent(item.id)}" rel="noopener">查看资源页 &rarr;</a>
+        </li>`).join('')}
+      </ol>
+    </section>`).join('\n');
+
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(pageTitle)}</title>
+  <meta name="description" content="${escapeHtml(metaDesc)}">
+  <meta name="keywords" content="中小学资源,小学资料,初中资料,高中资料,K12学习资源,中考真题,高考真题,同步教辅,电子课本,学而思,奥数,网盘吧">
+  <link rel="canonical" href="${canonicalUrl}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="${escapeHtml(pageTitle)}">
+  <meta property="og:description" content="${escapeHtml(metaDesc)}">
+  <meta property="og:url" content="${canonicalUrl}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "${canonicalUrl}#collection",
+        "url": "${canonicalUrl}",
+        "name": "${escapeHtml(pageTitle)}",
+        "description": "${escapeHtml(metaDesc)}",
+        "isPartOf": { "@type": "WebSite", "@id": "${DOMAIN}/#website", "name": "网盘吧", "url": "${DOMAIN}/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "${canonicalUrl}#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "网盘吧首页", "item": "${DOMAIN}/" },
+          { "@type": "ListItem", "position": 2, "name": "中小学学习资源30大类精选", "item": "${canonicalUrl}" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --primary:#059669; --bg:#f8fafc; --card:#fff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+    .wrap { max-width:1080px; margin:0 auto; padding:20px 16px 48px; }
+    .hero { background:linear-gradient(135deg,#059669,#2563eb); color:#fff; border-radius:18px; padding:28px 24px; }
+    .hero h1 { margin:0 0 10px; font-size:26px; line-height:1.3; }
+    .hero p { margin:0; color:#e0f2fe; font-size:14px; }
+    .stats { margin-top:16px; display:flex; flex-wrap:wrap; gap:8px; }
+    .stats span { background:rgba(255,255,255,.18); border-radius:999px; padding:4px 12px; font-size:12px; font-weight:600; }
+    .nav { margin:18px 0; display:flex; flex-wrap:wrap; gap:10px; font-size:13px; }
+    .nav a { color:var(--primary); text-decoration:none; font-weight:600; }
+    .category-section { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:16px; }
+    .category-head { display:flex; gap:14px; align-items:flex-start; }
+    .cat-num { flex:none; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:10px; background:#ecfdf5; color:#047857; font-weight:800; font-size:14px; }
+    .category-head h2 { margin:0 0 4px; font-size:18px; }
+    .cat-intro { margin:0; font-size:13px; color:#475569; }
+    .cat-meta { margin:4px 0 0; font-size:11px; color:var(--muted); }
+    .resource-list { list-style:none; padding:12px 0 0; margin:12px 0 0; border-top:1px solid var(--border); }
+    .resource-list li { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; padding:6px 0; border-bottom:1px dashed #f1f5f9; font-size:13px; }
+    .resource-list li:last-child { border-bottom:none; }
+    .res-idx { color:var(--muted); font-size:12px; font-weight:700; min-width:24px; }
+    .res-title { flex:1; min-width:240px; color:var(--text); }
+    .resource-list a { color:#2563eb; text-decoration:none; font-size:12px; font-weight:600; white-space:nowrap; }
+    .resource-list a:hover { text-decoration:underline; }
+    footer { text-align:center; font-size:12px; color:var(--muted); margin-top:28px; }
+    footer a { color:var(--primary); text-decoration:none; }
+    @media (max-width:640px) { .hero h1 { font-size:21px; } .wrap { padding:12px 10px 36px; } .category-section { padding:14px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>中小学学习资源 · 30 大类精选</h1>
+      <p>小学、初中、高中全覆盖：同步教辅、名校试题、中考高考真题、原版教材与名师体系一站式整理。每类附简短推荐语与站内资源直链，点开即可查看并一键转存。</p>
+      <div class="stats">
+        <span>${k12Categories.length} 个大类</span>
+        <span>${totalResources} 条精选记录</span>
+        <span>${uniqueIds.size} 个独立资源</span>
+        <span>同一资源可在多个分类复用</span>
+      </div>
+    </section>
+    <div class="nav">
+      <a href="${DOMAIN}/">← 返回网盘吧首页</a>
+      <a href="${DOMAIN}/english">英语学习专区</a>
+      <a href="${DOMAIN}/sitemap.html">全站资源索引</a>
+    </div>
+    ${cardsHtml}
+    <footer>
+      <p>网盘吧 (<a href="${DOMAIN}/">www.wangpan8.com</a>) · 极简高效的夸克·百度·UC·迅雷网盘资源搜索与聚合平台</p>
+      <p>本站资源收集整理自公开互联网，所有网盘外链均归原作者所有。若有版权问题请联系处理。</p>
+    </footer>
+  </div>
+</body>
+</html>`;
+}
+
 // 生成 XML 格式 Sitemap
 function generateSitemapXml(resources: ResourceItem[], categories: MainFolderCategory[]): string {
   const urls: { loc: string; lastmod: string; changefreq: string; priority: string }[] = [];
@@ -1704,6 +1831,14 @@ function generateSitemapXml(resources: ResourceItem[], categories: MainFolderCat
   // 1.1 英语专区
   urls.push({
     loc: `${DOMAIN}/english`,
+    lastmod: siteLatestDate,
+    changefreq: 'daily',
+    priority: '0.9'
+  });
+
+  // 1.2 中小学 K12 专区
+  urls.push({
+    loc: `${DOMAIN}/k12`,
     lastmod: siteLatestDate,
     changefreq: 'daily',
     priority: '0.9'
@@ -1785,6 +1920,7 @@ function generateSitemapHtml(resources: ResourceItem[], categories: MainFolderCa
   <h2>🎓 特色专区</h2>
   <ul>
     <li><a href="${DOMAIN}/english">英语学习全体系精选 · 14大分类网盘资源库 (72+部正版精选)</a></li>
+    <li><a href="${DOMAIN}/k12">中小学学习资源30大类精选（小学·初中·高中 · 392条资源）</a></li>
   </ul>
 
   <h2>📚 资源分类目录</h2>
@@ -1808,6 +1944,7 @@ function generateRobotsTxt(): string {
 User-agent: *
 Allow: /
 Allow: /english
+Allow: /k12
 Allow: /resource/
 Allow: /category/
 Allow: /sitemap.xml
@@ -1954,6 +2091,17 @@ async function main() {
   });
   fs.writeFileSync(path.resolve(PUBLIC_DIR, 'english.html'), englishHtml, 'utf8');
   console.log(`[SEO-Engine] 英语学习专区独立落地页处理完成 -> public/english.html`);
+
+  // 2.6 为中小学 K12 专区生成 30 大类独立静态 SEO 落地页
+  const k12Categories = getK12Categories(INITIAL_RESOURCES);
+  const k12Html = injectIntoHtml(renderK12Html(k12Categories), {
+    contentSlot: adsConfig.slots.category,
+    contentLabel: '广告 · 分类专题',
+    footerSlot: adsConfig.slots.footerBanner,
+    footerLabel: '广告',
+  });
+  fs.writeFileSync(path.resolve(PUBLIC_DIR, 'k12.html'), k12Html, 'utf8');
+  console.log(`[SEO-Engine] 中小学 K12 专区独立落地页处理完成 -> public/k12.html`);
 
   // 3. 生成 sitemap.xml
   const sitemapXml = generateSitemapXml(INITIAL_RESOURCES, MAIN_FOLDERS);

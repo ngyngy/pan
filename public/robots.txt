@@ -4,6 +4,7 @@
 User-agent: *
 Allow: /
 Allow: /english
+Allow: /k12
 Allow: /resource/
 Allow: /category/
 Allow: /sitemap.xml
